@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitaraviritin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kova ja suora, kuin klubin keikkajuliste – lukema silti ensin
+   IDEA: rock-vahvistimen mittari mustassa kotelossa, punainen valo takaa
+   PICTURE: iso kaarimittari ja luunvalkoinen neula, sävelen nimi suurena
+   COLOUR and TYPE: musta, verenpunainen, luunvalkoinen; Anton + Barlow
+   LAYOUT: mittari + kielet vasemmalla, asetukset oikealla; alle 760px pinoon */
+:root{color-scheme:dark;
+--bg:#090606;--panel:#140b0b;--ink:#f0e6d4;--soft:#a8998a;--line:#3b1717;
+--cherry:#c8102e;--face:#0d0808;--ok:#f2c14e;--hot:#e5482f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 520px at 50% -8%,rgba(200,16,46,.38),transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font:400 clamp(32px,5vw,46px)/1.05 Anton,Impact,sans-serif;margin:0 0 8px;text-wrap:balance;text-transform:uppercase;letter-spacing:.02em;color:var(--ink);text-shadow:0 0 24px rgba(200,16,46,.55),3px 3px 0 #5a0a14}
+.lead{margin:0;color:var(--soft);max-width:62ch}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}
+.card{background:linear-gradient(180deg,#1a0d0d,var(--panel));border:1px solid var(--line);box-shadow:0 18px 40px -20px #000;border-radius:20px;padding:clamp(16px,2.4vw,28px)}
+.meter{position:relative;transition:box-shadow .3s}
+.meter.intune{box-shadow:0 0 0 3px var(--ok),0 0 40px -6px var(--ok)}
+.dial{display:block;width:100%;height:auto;background:radial-gradient(120% 90% at 50% 100%,#2a0b10,var(--face) 70%);border:1px solid var(--line);border-radius:14px}
+.dial .arc{fill:none;stroke:var(--line);stroke-width:2}
+.dial .zone{fill:none;stroke:var(--ok);stroke-width:10;stroke-linecap:round;opacity:.85}
+.dial line.t{stroke:var(--soft);stroke-width:1.5}
+.dial line.t.big{stroke:var(--ink);stroke-width:2.5}
+.dial text{fill:var(--soft);font:400 14px Anton,Impact,sans-serif;text-anchor:middle}
+.dial .flat,.dial .sharp{font-size:15px;fill:#e0183a}
+#needle line{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(200,16,46,.9))}
+.meter.intune #needle line{stroke:var(--ok)}
+#needle circle{fill:var(--cherry);stroke:var(--ink);stroke-width:2}
+.readout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;margin-top:14px}
+.note{font:400 clamp(68px,13vw,124px)/.9 Anton,Impact,sans-serif;text-align:center;letter-spacing:.01em;text-shadow:0 0 30px rgba(200,16,46,.5)}
+.note sup{font-size:.36em;vertical-align:top;margin-left:2px;color:var(--soft)}
+.stat{font-size:15px;color:var(--soft);white-space:nowrap}
+.stat b{display:block;font:400 24px/1.2 Anton,Impact,sans-serif;color:var(--ink)}
+.stat.r{text-align:right}
+.status{text-transform:uppercase;letter-spacing:.04em;text-align:center;font:400 22px/1.2 Anton,Impact,sans-serif;margin:14px 0 0;min-height:1.2em;color:#e0183a}
+.status.ok{color:var(--ok)}
+.strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}
+.str{min-height:76px;border:1px solid var(--line);border-radius:12px;background:var(--face);color:var(--ink);font:inherit;cursor:pointer;padding:8px 4px;display:grid;place-items:center;gap:0;transition:background .15s,border-color .15s}
+.str b{font:400 28px/1 Anton,Impact,sans-serif}
+.str small{font-size:13px;color:var(--soft);white-space:nowrap}
+.str.hit{border-color:var(--cherry);background:#3d0b13}
+.str.hit.ok{border-color:var(--ok);background:#3a2a08}
+.str[aria-pressed=true]{outline:3px solid var(--cherry);outline-offset:2px}
+.modeline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px;color:var(--soft)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--face);padding:0 16px;cursor:pointer;font-weight:600}
+.btn.main{width:100%;background:linear-gradient(180deg,#e0183a,#9c0b22);border-color:#e0183a;color:var(--ink);font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;text-transform:uppercase;font-size:18px;min-height:52px}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.side{display:grid;gap:18px}
+label{display:block;font-weight:600;margin-bottom:6px}
+select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--face);padding:0 10px}
+.cal{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.cal input{text-align:center}
+.lvl{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.chlv{display:grid;gap:6px;margin-top:10px}
+.chlv div{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.chlv div.on{color:var(--ink);font-weight:600}
+.chlv .lvl{margin:0}
+.left{display:grid;gap:20px}
+.info h2{font:400 28px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px}
+.info h3{font:400 20px/1.2 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#e0183a;margin:0 0 10px}
+.info .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
+.info ol,.info ul{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:15px;line-height:1.5}
+.info li::marker{color:var(--ok);font-weight:600}
+.info li b{color:var(--ink)}
+.info li{color:#d6c9b8}
+.info .lp{border-left:1px solid var(--line);padding-left:22px}
+.info .tip{margin:14px 0 0;font-size:14px;color:var(--soft)}
+@media(max-width:1000px){.info .cols{grid-template-columns:minmax(0,1fr)}.info .lp{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.msg{border-radius:12px;padding:12px 14px;background:#3a0d12;border:1px solid var(--cherry);color:var(--ink);font-size:15px}
+.msg:empty{display:none}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){.strings{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1>Kitaraviritin</h1>
+  <p class="lead">Käynnistä mikrofoni ja soita yksi kieli kerrallaan. Neula näyttää, montako senttiä sävel on alakanttiin tai yläkanttiin.</p>
+
+  <div class="stage">
+    <div class="left">
+    <section class="card meter" id="meter" aria-label="Virityksen mittari">
+      <svg class="dial" viewBox="0 0 400 232" role="img" aria-label="Neula">
+        <path class="arc" id="arc"/>
+        <path class="zone" id="zone"/>
+        <g id="ticks"></g>
+        <text class="flat" x="38" y="222">♭ matala</text>
+        <text class="sharp" x="362" y="222">korkea ♯</text>
+        <g id="needle"><line x1="200" y1="212" x2="200" y2="54"/><circle cx="200" cy="212" r="9"/></g>
+      </svg>
+      <div class="readout">
+        <div class="stat">Taajuus<b id="freq">– Hz</b></div>
+        <div class="note" id="note" aria-live="polite">–</div>
+        <div class="stat r">Poikkeama<b id="cents">–</b></div>
+      </div>
+      <p class="status" id="status">Käynnistä mikrofoni</p>
+
+      <div class="strings" id="strings"></div>
+      <div class="modeline">
+        <span id="modeTxt">Automaattinen: tunnistaa lähimmän sävelen</span>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="auto" type="button">Auto</button>
+          <button class="btn" id="ref" type="button" disabled>▶ Kuuntele viite</button>
+        </span>
+      </div>
+    </section>
+
+    <section class="card info" aria-labelledby="howto">
+      <h2 id="howto">Näin virität</h2>
+      <div class="cols">
+        <div>
+          <ol>
+            <li><b>Aloita paksuimmasta.</b> Ensin 6. kieli (matala E), sitten 5, 4, 3, 2 ja lopuksi ohuin 1. kieli. Paksuimmassa kielessä on eniten jännitettä, ja sen säätäminen vaikuttaa kaulaan ja muihin kieliin.</li>
+            <li><b>Näppää kerran ja anna soida.</b> Sävel on iskun hetkellä hetken korkeampi. Lue neula vasta, kun se on tasaantunut.</li>
+            <li><b>Viritä aina ylöspäin.</b> Jos kieli on liian korkea, löysää se selvästi alakanttiin ja kiristä sitten takaisin. Näin virityskoneen hammaspyörät jäävät tiukalle eikä kieli valu.</li>
+            <li><b>Tee loppua kohti pieniä liikkeitä.</b> Kun neula on keskellä ja muuttuu kultaiseksi (±3 senttiä), kieli on vireessä.</li>
+            <li><b>Kierrä toinen kierros.</b> Kun kaikki kuusi kieltä on viritetty, tarkista ne vielä kerran samassa järjestyksessä. Kielten jännitteet vaikuttavat toisiinsa.</li>
+          </ol>
+          <p class="tip">Jos viritin näyttää aivan väärää säveltä, kieli on kaukana vireestä. Klikkaa silloin oikeaa kieltä mittarin alla. Viritin lukittuu siihen ja näyttää, kuinka paljon ylös tai alas pitää mennä.</p>
+        </div>
+        <div class="lp">
+          <h3>Les Paul -vinkit</h3>
+          <ul>
+            <li><b>Virityskoneet 3+3.</b> Bassopuolen (E A D) ja diskanttipuolen (G H E) koneet kääntyvät peilikuvana. Kokeile ensin pieni liike ja katso, nouseeko vai laskeeko neula.</li>
+            <li><b>Kuuluuko "tink"?</b> Jos kieli hyppää vireeseen naksahtaen, se jumittaa satulan urassa. Lesoissa tämä koskee usein D- ja G-kieltä, koska niillä on jyrkkä kulma lavalle. Paina kevyesti kieltä satulan ja virityskoneen välistä ja viritä uudestaan. Lyijykynän grafiitti uraan auttaa. Jos ongelma jatkuu, satulan urat kannattaa tarkistuttaa huollossa.</li>
+            <li><b>Uudet kielet.</b> Viritä, venytä kieliä rauhallisilla vedoilla ja viritä uudelleen. Toista, kunnes viritys pysyy.</li>
+            <li><b>Viritä soittoasennossa.</b> Pidä kitaraa samassa asennossa kuin soittaessa, ja pidä kalibrointi samana koko virityksen ajan.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <button class="btn main" id="go" type="button">Käynnistä mikrofoni</button>
+        <div class="msg" id="msg" role="alert" style="margin-top:12px"></div>
+        <div style="margin-top:16px">
+          <label for="dev">Äänilähde</label>
+          <select id="dev"><option value="">Oletusmikrofoni</option></select>
+          <p class="hint">Laitelista täyttyy, kun mikrofonilupa on annettu.</p>
+        </div>
+        <div style="margin-top:16px">
+          <label for="ch">Tulokanava</label>
+          <select id="ch"><option value="0">Kanava 1</option></select>
+          <div id="chLv" class="chlv"></div>
+          <p class="hint">Äänikortin tulot 1 ja 2 ovat saman laitteen kanavat 1 ja 2. Soita kitaraa ja katso, kumman kanavan palkki liikkuu.</p>
+          <p class="hint" id="diag"></p>
+          <details class="hint"><summary>Näkyykö vain kanava 1?</summary>
+            <p>Windows: Ääniasetukset → Lisää ääniasetuksia → Tallennus → Focusrite → Ominaisuudet → Lisäasetukset. Valitse oletusmuodoksi 2-kanavainen. Käynnistä selain uudelleen.</p>
+            <p>Mac: avaa Audio MIDI -asetukset, valitse Scarlett ja tarkista, että sisääntulo näyttää useamman kanavan.</p>
+          </details>
+        </div>
+      </div>
+      <div class="card">
+        <label for="tun">Viritys</label>
+        <select id="tun"></select>
+        <div style="margin-top:16px">
+          <label for="a4">Kalibrointi A4 (Hz)</label>
+          <div class="cal">
+            <button class="btn" id="aDn" type="button" aria-label="Pienennä">−</button>
+            <input type="number" id="a4" min="400" max="460" step="1">
+            <button class="btn" id="aUp" type="button" aria-label="Suurenna">+</button>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <label for="nm">Sävelten nimet</label>
+          <select id="nm"><option value="fi">Suomalainen (H)</option><option value="en">Kansainvälinen (B)</option></select>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TUNINGS=[
+  {id:'std',name:'Standardi',n:[40,45,50,55,59,64]},
+  {id:'dropd',name:'Drop D',n:[38,45,50,55,59,64]},
+  {id:'half',name:'Puoli askelta alas (Eb)',n:[39,44,49,54,58,63]},
+  {id:'whole',name:'Kokoaskel alas (D)',n:[38,43,48,53,57,62]},
+  {id:'dropc',name:'Drop C',n:[36,43,48,53,57,62]},
+  {id:'dadgad',name:'DADGAD',n:[38,45,50,55,57,62]},
+  {id:'openg',name:'Open G',n:[38,43,50,55,59,62]},
+  {id:'opend',name:'Open D',n:[38,45,50,54,57,62]}
+];
+const NAMES={fi:['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'],en:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']};
+const st={tuning:'std',a4:440,names:'fi',dev:'',ch:0,lock:-1};
+try{Object.assign(st,JSON.parse(localStorage.getItem('kitaraviritin')||'{}'))}catch(e){}
+st.lock=-1;
+const save=()=>{try{localStorage.setItem('kitaraviritin',JSON.stringify(st))}catch(e){}};
+const tun=()=>TUNINGS.find(t=>t.id===st.tuning)||TUNINGS[0];
+const nm=m=>NAMES[st.names][((m%12)+12)%12];
+const oc=m=>Math.floor(m/12)-1;
+const mtof=m=>st.a4*2**((m-69)/12);
+const ftom=f=>69+12*Math.log2(f/st.a4);
+
+/* mittarin asteikko: ±50 senttiä = ±60° */
+const CX=200,CY=212,R=168,pt=(c,r)=>{const a=c*1.2*Math.PI/180;return[(CX+r*Math.sin(a)).toFixed(1),(CY-r*Math.cos(a)).toFixed(1)]};
+const arcPath=(c1,c2,r)=>{const[a,b]=pt(c1,r),[x,y]=pt(c2,r);return`M${a} ${b}A${r} ${r} 0 0 1 ${x} ${y}`};
+$('arc').setAttribute('d',arcPath(-50,50,R));
+$('zone').setAttribute('d',arcPath(-4,4,R+8));
+let tk='';
+for(let c=-50;c<=50;c+=5){
+  const big=c%25===0,r2=big?144:(c%10===0?154:160),[x1,y1]=pt(c,R),[x2,y2]=pt(c,r2);
+  tk+=`<line class="t${big?' big':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  if(big){const[x,y]=pt(c,124);tk+=`<text x="${x}" y="${(+y+5).toFixed(1)}">${c>0?'+'+c:c}</text>`}
+}
+$('ticks').innerHTML=tk;
+
+/* ohjaimet */
+$('tun').innerHTML=TUNINGS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+$('tun').value=tun().id;$('a4').value=st.a4;$('nm').value=st.names;
+function renderStrings(){
+  const n=tun().n;
+  $('strings').innerHTML=n.map((m,i)=>`<button class="str" type="button" data-i="${i}" aria-pressed="${st.lock===i}"><b>${nm(m)}<sub style="font-size:.5em;font-weight:500">${oc(m)}</sub></b><small>${6-i}. kieli</small><small>${mtof(m).toFixed(1)} Hz</small></button>`).join('');
+  $('ref').disabled=st.lock<0;
+  $('modeTxt').textContent=st.lock<0?'Automaattinen: tunnistaa lähimmän sävelen':`Lukittu: ${6-st.lock}. kieli (${nm(n[st.lock])}${oc(n[st.lock])})`;
+  $('auto').setAttribute('aria-pressed',st.lock<0);
+}
+renderStrings();
+$('strings').addEventListener('click',e=>{const b=e.target.closest('.str');if(!b)return;const i=+b.dataset.i;st.lock=st.lock===i?-1:i;renderStrings();hist=[]});
+$('auto').addEventListener('click',()=>{st.lock=-1;renderStrings()});
+$('tun').addEventListener('change',e=>{st.tuning=e.target.value;st.lock=-1;save();renderStrings()});
+$('nm').addEventListener('change',e=>{st.names=e.target.value;save();renderStrings()});
+const setA4=v=>{v=Math.round(+v);if(!(v>=400&&v<=460))v=440;st.a4=v;$('a4').value=v;save();renderStrings()};
+$('a4').addEventListener('change',e=>setA4(e.target.value));
+$('aDn').addEventListener('click',()=>setA4(st.a4-1));
+$('aUp').addEventListener('click',()=>setA4(st.a4+1));
+
+/* ääni */
+let ctx=null,stream=null,src=null,an=null,buf=null,running=false,raf=0,frame=0,split=null,ans=[],mix=null,nCh=1;
+let hist=[],lastSig=0,idleShown=true,goal=0,cur=0,okSince=0;
+const msg=t=>{$('msg').textContent=t||''};
+const getCtx=()=>{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();return ctx};
+const constraints=id=>({audio:{deviceId:id?{exact:id}:undefined,channelCount:{ideal:8},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+const mkAn=()=>{const a=ctx.createAnalyser();a.fftSize=4096;return a};
+function pickChannel(){
+  an=st.ch===-1?mix:(ans[st.ch]||ans[0]);hist=[];
+  document.querySelectorAll('#chLv div').forEach((r,i)=>r.classList.toggle('on',st.ch===-1||i===st.ch));
+}
+function buildChannels(){
+  const s=stream.getAudioTracks()[0].getSettings();
+  nCh=Math.max(1,Math.min(8,s.channelCount||2));
+  split=ctx.createChannelSplitter(nCh);src.connect(split);
+  ans=[];for(let i=0;i<nCh;i++){const a=mkAn();split.connect(a,i);ans.push(a)}
+  mix=mkAn();src.connect(mix);
+  if(st.ch>=nCh)st.ch=0;
+  $('ch').innerHTML=ans.map((_,i)=>`<option value="${i}">Kanava ${i+1}</option>`).join('')+(nCh>1?'<option value="-1">Kaikki yhdessä</option>':'');
+  $('ch').value=st.ch;
+  $('chLv').innerHTML=ans.map((_,i)=>`<div><span>Kanava ${i+1}</span><span class="lvl"><i></i></span></div>`).join('');
+  const tr=stream.getAudioTracks()[0];
+  $('diag').textContent=`Selain saa: ${tr.label||'nimetön laite'} · ${s.channelCount||'?'} kanava(a) · ${s.sampleRate||ctx.sampleRate} Hz`;
+  if(nCh===1)msg('Selain saa tästä laitteesta vain yhden kanavan (tulo 1). Katso ohjeet kanavavalinnan alta.');
+  pickChannel();
+}
+$('ch').addEventListener('change',e=>{st.ch=+e.target.value;save();pickChannel()});
+
+async function start(){
+  msg('');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Tämä selain tai näkymä ei anna käyttää mikrofonia. Avaa tiedosto suoraan Chromessa, Edgessä tai Firefoxissa.');return}
+  try{
+    const c=getCtx();await c.resume();
+    try{stream=await navigator.mediaDevices.getUserMedia(constraints(st.dev))}
+    catch(e){if(st.dev&&(e.name==='OverconstrainedError'||e.name==='NotFoundError')){st.dev='';save();stream=await navigator.mediaDevices.getUserMedia(constraints(''))}else throw e}
+    if((stream.getAudioTracks()[0].getSettings().channelCount||2)<2){
+      const id=stream.getAudioTracks()[0].getSettings().deviceId;
+      try{
+        const s2=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,channelCount:{exact:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+        stream.getTracks().forEach(t=>t.stop());stream=s2;
+      }catch(e){}
+    }
+    src=c.createMediaStreamSource(stream);
+    buf=new Float32Array(4096);
+    buildChannels();
+    running=true;$('go').textContent='Pysäytä';
+    $('status').textContent='Soita kieltä';
+    listDevices();loop();
+  }catch(e){
+    msg(e.name==='NotAllowedError'?'Mikrofonilupa evättiin. Salli mikrofoni selaimen osoiterivin luvista ja yritä uudelleen.':e.name==='NotFoundError'?'Mikrofonia ei löytynyt. Tarkista, että laite on kytketty.':'Mikrofonin avaus epäonnistui: '+e.message);
+  }
+}
+function stop(){
+  running=false;cancelAnimationFrame(raf);
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(src)src.disconnect();if(split)split.disconnect();stream=src=split=mix=an=null;ans=[];
+  document.querySelectorAll('#chLv i').forEach(x=>x.style.width='0');
+  $('go').textContent='Käynnistä mikrofoni';
+  idle();$('status').textContent='Käynnistä mikrofoni';goal=0;
+  $('needle').setAttribute('transform','rotate(0 200 212)');cur=0;
+}
+async function listDevices(){
+  try{
+    const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+    const now=stream&&stream.getAudioTracks()[0]?.getSettings().deviceId;
+    $('dev').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Mikrofoni '+(i+1))}</option>`).join('')||'<option value="">Oletusmikrofoni</option>';
+    if(now)$('dev').value=now;
+    if(!ds.length)msg('Selain ei anna laitelistaa. Avaa tiedosto Chromessa tai Edgessä, ei Clauden esikatselussa.');
+  }catch(e){msg('Laitelistan haku epäonnistui: '+e.message)}
+}
+$('go').addEventListener('click',()=>running?stop():start());
+$('dev').addEventListener('change',e=>{st.dev=e.target.value;save();if(running){stop();start()}});
+
+/* sävelkorkeus: YIN */
+const W=2048;let d=new Float32Array(2048);
+function yin(b,sr){
+  const tMin=Math.max(2,Math.floor(sr/1100)),tMax=Math.min(Math.ceil(sr/62),b.length-W-2);
+  if(d.length<tMax+2)d=new Float32Array(tMax+2);
+  d[0]=1;let run=0;
+  for(let t=1;t<=tMax+1;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}run+=s;d[t]=run?s*t/run:1}
+  let tau=-1;
+  for(let t=tMin;t<=tMax;t++){if(d[t]<0.13){while(t+1<=tMax&&d[t+1]<d[t])t++;tau=t;break}}
+  if(tau<0)return null;
+  const a=d[tau-1],m=d[tau],c=d[tau+1],den=a-2*m+c,sh=den?(a-c)/(2*den):0;
+  return sr/(tau+Math.max(-1,Math.min(1,sh)));
+}
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+
+function loop(){
+  raf=requestAnimationFrame(loop);
+  const now=performance.now();
+  if((frame++&1)===0&&an){
+    const bars=document.querySelectorAll('#chLv i');
+    ans.forEach((a,k)=>{if(a===an)return;a.getFloatTimeDomainData(buf);let q=0;for(let i=0;i<buf.length;i++)q+=buf[i]*buf[i];if(bars[k])bars[k].style.width=Math.min(100,Math.sqrt(q/buf.length)*500)+'%'});
+    an.getFloatTimeDomainData(buf);
+    let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
+    const ai=ans.indexOf(an);if(ai>=0&&bars[ai])bars[ai].style.width=Math.min(100,r*500)+'%';
+    if(r>0.006){
+      const f=yin(buf,ctx.sampleRate);
+      if(f&&f>60&&f<1100){
+        if(hist.length&&Math.abs(ftom(f)-ftom(median(hist)))>0.7)hist=[];
+        hist.push(f);if(hist.length>7)hist.shift();
+        if(hist.length>=2){lastSig=now;show(median(hist),now)}
+      }
+    }
+  }
+  if(!idleShown&&now-lastSig>800)idle();
+  cur+=(goal-cur)*0.22;
+  $('needle').setAttribute('transform',`rotate(${(cur*1.2).toFixed(2)} 200 212)`);
+}
+function show(f,now){
+  idleShown=false;
+  const m=ftom(f),n=tun().n,ref=st.lock>=0?n[st.lock]:Math.round(m),c=(m-ref)*100,ac=Math.abs(c);
+  goal=Math.max(-54,Math.min(54,c));
+  $('note').innerHTML=`${nm(ref)}<sup>${oc(ref)}</sup>`;
+  $('freq').textContent=f.toFixed(1)+' Hz';
+  $('cents').textContent=(c>0?'+':c<0?'−':'±')+Math.abs(Math.round(c))+' c';
+  const ok=ac<=3;
+  if(ok){if(!okSince)okSince=now}else okSince=0;
+  const held=ok&&now-okSince>350;
+  $('meter').classList.toggle('intune',held);
+  const s=$('status');s.classList.toggle('ok',ok);
+  s.textContent=ok?'Vireessä ✓':ac>50?(c<0?'Liian matala – kiristä reilusti':'Liian korkea – löysää reilusti'):(c<0?'Matala – kiristä ↑':'Korkea – löysää ↓');
+  document.querySelectorAll('.str').forEach((b,i)=>{const hit=st.lock>=0?i===st.lock:n[i]===ref;b.classList.toggle('hit',hit);b.classList.toggle('ok',hit&&ok)});
+}
+function idle(){
+  idleShown=true;hist=[];okSince=0;goal=0;
+  $('note').textContent='–';$('freq').textContent='– Hz';$('cents').textContent='–';
+  $('status').textContent=running?'Soita kieltä':'Käynnistä mikrofoni';$('status').classList.remove('ok');
+  $('meter').classList.remove('intune');
+  document.querySelectorAll('.str').forEach(b=>b.classList.remove('hit','ok'));
+}
+
+/* viiteääni */
+$('ref').addEventListener('click',async()=>{
+  if(st.lock<0)return;
+  try{
+    const c=getCtx();await c.resume();
+    const f=mtof(tun().n[st.lock]),t=c.currentTime,g=c.createGain();
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.28,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+2.6);
+    g.connect(c.destination);
+    [[f,'triangle',1],[f*2,'sine',0.35]].forEach(([fr,type,v])=>{const o=c.createOscillator(),og=c.createGain();o.type=type;o.frequency.value=fr;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+2.7)});
+  }catch(e){msg('Ääntä ei voitu toistaa: '+e.message)}
+});
+}
+</script>
+</body>
+</html>
