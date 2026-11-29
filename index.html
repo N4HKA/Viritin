@@ -125,7 +125,7 @@ details.info[open]>summary::after{content:"Piilota"}
         <div class="note" id="note" aria-live="polite">–</div>
         <div class="stat r">Poikkeama<b id="cents">–</b></div>
       </div>
-      <p class="status" id="status">Käynnistä mikrofoni</p>
+      <p class="status" id="status"></p>
 
       <div class="strings" id="strings"></div>
       <div class="modeline">
@@ -346,7 +346,7 @@ function stop(){
   if(src)src.disconnect();if(amp)amp.disconnect();if(flt)flt.disconnect();if(split)split.disconnect();stream=src=split=mix=an=amp=flt=null;ans=[];
   document.querySelectorAll('#chLv i').forEach(x=>x.style.width='0');
   $('go').textContent='Käynnistä mikrofoni';
-  idle();$('status').textContent='Käynnistä mikrofoni';goal=0;
+  idle();$('status').textContent='';goal=0;
   $('needle').setAttribute('transform','rotate(0 200 212)');cur=0;
 }
 async function listDevices(){
@@ -419,7 +419,7 @@ function show(f,now){
 function idle(){
   idleShown=true;hist=[];okSince=0;goal=0;
   $('note').textContent='–';$('freq').textContent='– Hz';$('cents').textContent='–';
-  $('status').textContent=running?'Soita kieltä':'Käynnistä mikrofoni';$('status').classList.remove('ok');
+  $('status').textContent=running?'Soita kieltä':'';$('status').classList.remove('ok');
   $('meter').classList.remove('intune');
   document.querySelectorAll('.str').forEach(b=>b.classList.remove('hit','ok'));
 }
