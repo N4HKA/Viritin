@@ -6,84 +6,88 @@
 <title>Kitaraviritin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rye&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Rye&family=Oswald:wght@500&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: kova ja suora, kuin klubin keikkajuliste – lukema silti ensin
-   IDEA: rock-vahvistimen mittari mustassa kotelossa, punainen valo takaa
-   PICTURE: iso kaarimittari ja luunvalkoinen neula, sävelen nimi suurena
-   COLOUR and TYPE: musta, verenpunainen, luunvalkoinen; Anton + Barlow
-   LAYOUT: mittari + kielet vasemmalla, asetukset oikealla; alle 760px pinoon */
-:root{color-scheme:dark;
---bg:#090606;--panel:#140b0b;--ink:#f0e6d4;--soft:#a8998a;--line:#3b1717;
---cherry:#c8102e;--face:#0d0808;--ok:#f2c14e;--hot:#e5482f}
+/* VOICE: lämmin ja arvokas, kuin vanhan pubin messinkimittari – lukema silti ensin
+   IDEA: pubin ikkunan lehtikultakyltti ja mahonkipaneelit, lampun valo
+   PICTURE: bannerikuva otsikkona, alla messinkireunainen mittari savulasin takana
+   COLOUR and TYPE: mahonki, lehtikulta, kerma, kupari; Rye + Oswald + Barlow
+   LAYOUT: banneri, mittari + kielet vasemmalla, asetukset oikealla; alle 760px pinoon */
+:root{color-scheme:dark;--bgimg:url("bg.jpg");
+--bg:#120a06;--panel:#1c110a;--ink:#f3e6cc;--soft:#b39c7d;--line:#4a3220;
+--brass:#c9a35a;--gold:#ffd36e;--copper:#e0874a;--face:#0e0805;--ok:#ffd36e}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:radial-gradient(1100px 520px at 50% -8%,rgba(200,16,46,.38),transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:#0d0805;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1120px;margin:0 auto}
-h1{font:400 clamp(34px,6.4vw,64px)/1.1 Rye,Georgia,serif;margin:0;text-wrap:balance;letter-spacing:.01em;color:var(--ink);text-shadow:0 0 28px rgba(200,16,46,.45),3px 3px 0 #5a0a14;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 4.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 4.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E")}
-.lead{margin:0;color:var(--soft);max-width:62ch}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,6,3,.55),rgba(10,6,3,.2) 35%,rgba(10,6,3,.3) 70%,rgba(10,6,3,.7)),radial-gradient(130% 90% at 50% 45%,rgba(0,0,0,0) 50%,rgba(0,0,0,.45)),var(--bgimg) 62% 62%/cover no-repeat}
+h1{font:700 clamp(34px,5.6vw,60px)/1.15 Cinzel,Georgia,serif;letter-spacing:.03em;margin:0 0 6px;background:linear-gradient(180deg,#ffe7a6,#d9a94e 55%,#a8772d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(2px 3px 0 #1a0d05) drop-shadow(0 0 22px rgba(255,180,80,.3))}
+@media(max-width:700px){body::before{background-position:70% 58%}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:22px}
-.card{background:linear-gradient(180deg,#1a0d0d,var(--panel));border:1px solid var(--line);box-shadow:0 18px 40px -20px #000;border-radius:20px;padding:clamp(16px,2.4vw,28px)}
+.card{background:linear-gradient(180deg,rgba(38,23,13,.9),rgba(28,17,10,.86) 40%,rgba(23,13,7,.9));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid #6a4a28;box-shadow:inset 0 1px 0 rgba(255,211,110,.12),0 0 0 4px #160c06,0 0 0 5px #3c2814,0 22px 44px -20px #000;border-radius:14px;padding:clamp(16px,2.4vw,28px)}
 .meter{position:relative;transition:box-shadow .3s}
-.meter.intune{box-shadow:0 0 0 3px var(--ok),0 0 40px -6px var(--ok)}
-.dial{display:block;width:100%;height:auto;background:radial-gradient(120% 90% at 50% 100%,#2a0b10,var(--face) 70%);border:1px solid var(--line);border-radius:14px}
-.dial .arc{fill:none;stroke:var(--line);stroke-width:2}
-.dial .zone{fill:none;stroke:var(--ok);stroke-width:10;stroke-linecap:round;opacity:.85}
+.meter.intune{box-shadow:inset 0 1px 0 rgba(255,211,110,.12),0 0 0 4px #160c06,0 0 0 6px var(--gold),0 0 46px -4px rgba(255,211,110,.6)}
+.dial{display:block;width:100%;height:auto;background:radial-gradient(120% 95% at 50% 100%,rgba(255,180,80,.16),rgba(0,0,0,0) 60%),radial-gradient(160% 120% at 50% 0%,#24160b,var(--face) 70%);border:2px solid #7a5a2e;box-shadow:inset 0 0 0 1px #1a0f07,inset 0 0 28px rgba(0,0,0,.7);border-radius:10px}
+.dial .arc{fill:none;stroke:#6a4a28;stroke-width:2}
+.dial .zone{fill:none;stroke:var(--gold);stroke-width:10;stroke-linecap:round;opacity:.9}
 .dial line.t{stroke:var(--soft);stroke-width:1.5}
 .dial line.t.big{stroke:var(--ink);stroke-width:2.5}
-.dial text{fill:var(--soft);font:400 14px Anton,Impact,sans-serif;text-anchor:middle}
-.dial .flat,.dial .sharp{font-size:15px;fill:#e0183a}
-#needle line{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(200,16,46,.9))}
-.meter.intune #needle line{stroke:var(--ok)}
-#needle circle{fill:var(--cherry);stroke:var(--ink);stroke-width:2}
+.dial text{fill:var(--soft);font:500 15px Oswald,"Arial Narrow",sans-serif;text-anchor:middle}
+.dial .flat,.dial .sharp{font-size:15px;fill:var(--copper);letter-spacing:.04em}
+#needle line{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,170,70,.75))}
+.meter.intune #needle line{stroke:var(--gold)}
+#needle circle{fill:var(--brass);stroke:#3a2410;stroke-width:2}
 .readout{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;margin-top:14px}
-.note{font:400 clamp(68px,13vw,124px)/.9 Anton,Impact,sans-serif;text-align:center;letter-spacing:.01em;text-shadow:0 0 30px rgba(200,16,46,.5)}
-.note sup{font-size:.36em;vertical-align:top;margin-left:2px;color:var(--soft)}
+.note{font:400 clamp(64px,12vw,116px)/.95 Rye,Georgia,serif;text-align:center;color:var(--gold);background:linear-gradient(180deg,#ffe7a6,#d9a94e 55%,#a8772d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(2px 3px 0 #2a1608) drop-shadow(0 0 18px rgba(255,180,80,.25))}
+.note sup{font-size:.36em;vertical-align:top;margin-left:2px}
 .stat{font-size:15px;color:var(--soft);white-space:nowrap}
-.stat b{display:block;font:400 24px/1.2 Anton,Impact,sans-serif;color:var(--ink)}
+.stat b{display:block;font:500 24px/1.2 Oswald,"Arial Narrow",sans-serif;color:var(--ink)}
 .stat.r{text-align:right}
-.status{text-transform:uppercase;letter-spacing:.04em;text-align:center;font:400 22px/1.2 Anton,Impact,sans-serif;margin:14px 0 0;min-height:1.2em;color:#e0183a}
-.status.ok{color:var(--ok)}
+.status{text-transform:uppercase;letter-spacing:.08em;text-align:center;font:500 21px/1.2 Oswald,"Arial Narrow",sans-serif;margin:14px 0 0;min-height:1.2em;color:var(--copper)}
+.status.ok{color:var(--gold);text-shadow:0 0 16px rgba(255,211,110,.55)}
 .strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}
-.str{min-height:76px;border:1px solid var(--line);border-radius:12px;background:var(--face);color:var(--ink);font:inherit;cursor:pointer;padding:8px 4px;display:grid;place-items:center;gap:0;transition:background .15s,border-color .15s}
-.str b{font:400 28px/1 Anton,Impact,sans-serif}
+.str{min-height:78px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#1d120a,#120a05);color:var(--ink);font:inherit;cursor:pointer;padding:8px 4px;display:grid;place-items:center;gap:0;transition:background .15s,border-color .15s,box-shadow .15s}
+.str b{font:400 27px/1.05 Rye,Georgia,serif;color:var(--brass)}
 .str small{font-size:13px;color:var(--soft);white-space:nowrap}
-.str.hit{border-color:var(--cherry);background:#3d0b13}
-.str.hit.ok{border-color:var(--ok);background:#3a2a08}
-.str[aria-pressed=true]{outline:3px solid var(--cherry);outline-offset:2px}
+.str.hit{border-color:var(--copper);background:linear-gradient(180deg,#4a2814,#2e180b)}
+.str.hit b{color:var(--ink)}
+.str.hit.ok{border-color:var(--gold);background:linear-gradient(180deg,#5a3f12,#3a280b);box-shadow:0 0 0 1px var(--gold),0 0 22px -2px rgba(255,211,110,.65)}
+.str.hit.ok b{color:var(--gold)}
+.str[aria-pressed=true]{outline:2px solid var(--brass);outline-offset:2px}
 .modeline{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:12px;font-size:15px;color:var(--soft)}
 button,select,input{font:inherit;font-size:16px;color:var(--ink)}
-.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--face);padding:0 16px;cursor:pointer;font-weight:600}
-.btn.main{width:100%;background:linear-gradient(180deg,#e0183a,#9c0b22);border-color:#e0183a;color:var(--ink);font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;text-transform:uppercase;font-size:18px;min-height:52px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,#24160c,#150c06);padding:0 16px;cursor:pointer;font-weight:600}
+.btn.main{width:100%;background:linear-gradient(180deg,#f2cf7e,#c9a35a 45%,#8f6a2c);border:1px solid #f5d891;color:#24140a;font:500 clamp(16px,1.7vw,19px)/1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.07em;white-space:nowrap;text-transform:uppercase;min-height:52px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px -8px rgba(255,180,80,.6);text-shadow:0 1px 0 rgba(255,240,200,.5)}
 .btn:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .side{display:grid;gap:18px}
 label{display:block;font-weight:600;margin-bottom:6px}
-select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--face);padding:0 10px}
+select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--face);padding:0 10px}
 .cal{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
 .cal input{text-align:center}
-.lvl{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
-.lvl i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.lvl{height:8px;border-radius:4px;background:#2a1a0e;overflow:hidden;margin-top:8px}
+.lvl i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8772d,var(--gold));transition:width .08s}
 .chlv{display:grid;gap:6px;margin-top:10px}
 .chlv div{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:14px;color:var(--soft)}
 .chlv div.on{color:var(--ink);font-weight:600}
 .chlv .lvl{margin:0}
 .left{display:grid;gap:20px}
 .chk{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px;margin:4px 0 0;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:var(--cherry)}
-.info h2{font:400 28px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px}
-.info h3{font:400 20px/1.2 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#e0183a;margin:0 0 10px}
+.chk input{width:20px;height:20px;accent-color:var(--brass)}
+.info h2{font:400 30px/1.1 Rye,Georgia,serif;color:var(--gold);margin:0 0 16px;text-shadow:2px 2px 0 #2a1608}
+.info h3{font:500 19px/1.2 Oswald,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--copper);margin:0 0 10px}
 .info .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
 .info ol,.info ul{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:15px;line-height:1.5}
-.info li::marker{color:var(--ok);font-weight:600}
+.info li::marker{color:var(--brass);font-weight:600}
 .info li b{color:var(--ink)}
-.info li{color:#d6c9b8}
+.info li{color:#d9c6a6}
 .info .lp{border-left:1px solid var(--line);padding-left:22px}
 .info .tip{margin:14px 0 0;font-size:14px;color:var(--soft)}
 @media(max-width:1000px){.info .cols{grid-template-columns:minmax(0,1fr)}.info .lp{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
-.msg{border-radius:12px;padding:12px 14px;background:#3a0d12;border:1px solid var(--cherry);color:var(--ink);font-size:15px}
+.msg{border-radius:10px;padding:12px 14px;background:#2e1a0c;border:1px solid var(--copper);color:var(--ink);font-size:15px}
 .msg:empty{display:none}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:440px){.strings{grid-template-columns:repeat(3,minmax(0,1fr))}.stat b{font-size:20px}}
@@ -159,7 +163,7 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
         </div>
         <div style="margin-top:16px">
           <label for="sens">Herkkyys <span id="sensV" style="font-weight:400;color:var(--soft)"></span></label>
-          <input type="range" id="sens" min="0" max="36" step="3" style="width:100%;accent-color:var(--cherry);min-height:44px">
+          <input type="range" id="sens" min="0" max="36" step="3" style="width:100%;accent-color:var(--brass);min-height:44px">
           <label class="chk"><input type="checkbox" id="agc"> Laitteen automaattinen vahvistus</label>
           <p class="hint">Jos kieli ei tahdo tarttua (esim. puhelimella), nosta herkkyyttä tai laita automaattinen vahvistus päälle.</p>
         </div>
