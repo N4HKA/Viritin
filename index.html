@@ -70,6 +70,8 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
 .chlv div.on{color:var(--ink);font-weight:600}
 .chlv .lvl{margin:0}
 .left{display:grid;gap:20px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px;margin:4px 0 0;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--cherry)}
 .info h2{font:400 28px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 14px}
 .info h3{font:400 20px/1.2 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#e0183a;margin:0 0 10px}
 .info .cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}
@@ -157,6 +159,12 @@ select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line
           <p class="hint">Laitelista täyttyy, kun mikrofonilupa on annettu.</p>
         </div>
         <div style="margin-top:16px">
+          <label for="sens">Herkkyys <span id="sensV" style="font-weight:400;color:var(--soft)"></span></label>
+          <input type="range" id="sens" min="0" max="36" step="3" style="width:100%;accent-color:var(--cherry);min-height:44px">
+          <label class="chk"><input type="checkbox" id="agc"> Laitteen automaattinen vahvistus</label>
+          <p class="hint">Jos kieli ei tahdo tarttua (esim. puhelimella), nosta herkkyyttä tai laita automaattinen vahvistus päälle.</p>
+        </div>
+        <div style="margin-top:16px">
           <label for="ch">Tulokanava</label>
           <select id="ch"><option value="0">Kanava 1</option></select>
           <div id="chLv" class="chlv"></div>
@@ -203,7 +211,8 @@ const TUNINGS=[
   {id:'opend',name:'Open D',n:[38,45,50,54,57,62]}
 ];
 const NAMES={fi:['C','C#','D','D#','E','F','F#','G','G#','A','A#','H'],en:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']};
-const st={tuning:'std',a4:440,names:'fi',dev:'',ch:0,lock:-1};
+const mobile=matchMedia('(pointer:coarse)').matches;
+const st={tuning:'std',a4:440,names:'fi',dev:'',ch:0,lock:-1,sens:mobile?18:0,agc:mobile};
 try{Object.assign(st,JSON.parse(localStorage.getItem('kitaraviritin')||'{}'))}catch(e){}
 st.lock=-1;
 const save=()=>{try{localStorage.setItem('kitaraviritin',JSON.stringify(st))}catch(e){}};
@@ -251,7 +260,13 @@ let ctx=null,stream=null,src=null,an=null,buf=null,running=false,raf=0,frame=0,s
 let hist=[],lastSig=0,idleShown=true,goal=0,cur=0,okSince=0;
 const msg=t=>{$('msg').textContent=t||''};
 const getCtx=()=>{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();return ctx};
-const constraints=id=>({audio:{deviceId:id?{exact:id}:undefined,channelCount:{ideal:8},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+const constraints=id=>({audio:{deviceId:id?{exact:id}:undefined,channelCount:{ideal:8},echoCancellation:false,noiseSuppression:false,autoGainControl:!!st.agc}});
+let amp=null;
+const gainVal=()=>10**(st.sens/20);
+const showSens=()=>{$('sens').value=st.sens;$('sensV').textContent=st.sens?`+${st.sens} dB`:'normaali';$('agc').checked=!!st.agc};
+showSens();
+$('sens').addEventListener('input',e=>{st.sens=+e.target.value;showSens();save();if(amp)amp.gain.value=gainVal()});
+$('agc').addEventListener('change',e=>{st.agc=e.target.checked;save();if(running){stop();start()}});
 const mkAn=()=>{const a=ctx.createAnalyser();a.fftSize=4096;return a};
 function pickChannel(){
   an=st.ch===-1?mix:(ans[st.ch]||ans[0]);hist=[];
@@ -260,9 +275,10 @@ function pickChannel(){
 function buildChannels(){
   const s=stream.getAudioTracks()[0].getSettings();
   nCh=Math.max(1,Math.min(8,s.channelCount||2));
-  split=ctx.createChannelSplitter(nCh);src.connect(split);
+  amp=ctx.createGain();amp.gain.value=gainVal();src.connect(amp);
+  split=ctx.createChannelSplitter(nCh);amp.connect(split);
   ans=[];for(let i=0;i<nCh;i++){const a=mkAn();split.connect(a,i);ans.push(a)}
-  mix=mkAn();src.connect(mix);
+  mix=mkAn();amp.connect(mix);
   if(st.ch>=nCh)st.ch=0;
   $('ch').innerHTML=ans.map((_,i)=>`<option value="${i}">Kanava ${i+1}</option>`).join('')+(nCh>1?'<option value="-1">Kaikki yhdessä</option>':'');
   $('ch').value=st.ch;
@@ -301,7 +317,7 @@ async function start(){
 function stop(){
   running=false;cancelAnimationFrame(raf);
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  if(src)src.disconnect();if(split)split.disconnect();stream=src=split=mix=an=null;ans=[];
+  if(src)src.disconnect();if(amp)amp.disconnect();if(split)split.disconnect();stream=src=split=mix=an=amp=null;ans=[];
   document.querySelectorAll('#chLv i').forEach(x=>x.style.width='0');
   $('go').textContent='Käynnistä mikrofoni';
   idle();$('status').textContent='Käynnistä mikrofoni';goal=0;
